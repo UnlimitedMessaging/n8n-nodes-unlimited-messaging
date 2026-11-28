@@ -1,87 +1,101 @@
 # n8n-nodes-unlimited-messaging
 
-Official [n8n](https://n8n.io) community node for the [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) API — send and receive WhatsApp messages directly in your n8n workflows.
+Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node): send and read WhatsApp messages from your own number, straight from your n8n workflows. No Meta Business verification, no template approval, no per-message fee.
 
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
 [![npm downloads](https://img.shields.io/npm/dm/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
-[![npm total downloads](https://img.shields.io/npm/dt/n8n-nodes-unlimited-messaging?style=flat-square&label=total%20downloads&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
-[![Bundle size](https://img.shields.io/bundlephobia/minzip/n8n-nodes-unlimited-messaging?style=flat-square&label=gzipped)](https://bundlephobia.com/package/n8n-nodes-unlimited-messaging)
-[![CI](https://img.shields.io/github/actions/workflow/status/unlimitedmessaging/unlimited-messaging-sdk/release.yml?style=flat-square&label=CI)](https://github.com/unlimitedmessaging/unlimited-messaging-sdk/actions/workflows/release.yml)
-[![License](https://img.shields.io/npm/l/n8n-nodes-unlimited-messaging?style=flat-square)](https://github.com/unlimitedmessaging/unlimited-messaging-sdk/blob/main/LICENSE)
-[![Socket](https://socket.dev/api/badge/npm/package/n8n-nodes-unlimited-messaging)](https://socket.dev/npm/package/n8n-nodes-unlimited-messaging)
+[![CI](https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/n8n-nodes-unlimited-messaging/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging/actions/workflows/ci.yml)
+[![License](https://img.shields.io/npm/l/n8n-nodes-unlimited-messaging?style=flat-square)](LICENSE)
 
-- **Website:** [unlimitedmessaging.app](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node)
-- **Docs:** [docs.unlimitedmessaging.app](https://docs.unlimitedmessaging.app)
-- **API reference:** [api.unlimitedmessaging.app](https://api.unlimitedmessaging.app)
-- **GitHub:** [unlimitedmessaging/unlimited-messaging-sdk](https://github.com/unlimitedmessaging/unlimited-messaging-sdk)
-- **npm:** [n8n-nodes-unlimited-messaging](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
-
+[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Examples](#examples) · [Compatibility](#compatibility) · [Development](#development) · [Resources](#resources)
 
 ## Installation
 
-In your n8n instance, go to **Settings → Community Nodes** and install:
+Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n documentation.
+
+In short, on a self-hosted n8n: **Settings > Community Nodes > Install**, then enter:
 
 ```text
 n8n-nodes-unlimited-messaging
 ```
 
-Or with the n8n CLI:
-
-```bash
-n8n community install n8n-nodes-unlimited-messaging
-```
-
 ## Credentials
 
-1. Go to [app.unlimitedmessaging.app](https://app.unlimitedmessaging.app/api?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and generate an API token.
-2. In n8n, add a new credential of type **Unlimited Messaging API** and paste your token.
-3. Click **Test** to verify it works — it calls `GET /sim` and returns a 200 if the token is valid.
+1. Create a free account on [app.unlimitedmessaging.app](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and link your WhatsApp number by scanning a QR code.
+2. Open the [API page](https://app.unlimitedmessaging.app/api?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and generate an API token.
+3. In n8n, create a credential of type **Unlimited Messaging API** and paste the token.
+4. Click **Test**: n8n calls the API with your token and confirms it is valid.
 
-## Supported operations
+## Operations
 
 ### Message
 
-| Operation | Description                                               |
-| --------- | --------------------------------------------------------- |
-| **Send**  | Send a WhatsApp message to a phone number                 |
-| **Get**   | Retrieve a message by ID                                  |
-| **List**  | List messages with optional filters (status, SIM, search) |
+| Operation | What it does |
+| --------- | ------------ |
+| **Send**  | Send a WhatsApp message to a phone number |
+| **Get**   | Get one message by its ID, with its delivery status |
+| **List**  | List messages, filtered by status, account or text search, with automatic pagination |
 
 ### SIM
 
-| Operation | Description                                   |
-| --------- | --------------------------------------------- |
-| **List**  | List all linked WhatsApp accounts (SIM cards) |
+| Operation | What it does |
+| --------- | ------------ |
+| **List**  | List the WhatsApp accounts linked to your Unlimited Messaging account |
 
-## Send a message
+## Examples
+
+### Send a WhatsApp when a form is submitted
+
+Put the node after any trigger (form, webhook, new row in a sheet, new order) and set:
 
 ```text
-Resource:    Message
-Operation:   Send
-Recipient:   +33612345678
-Text:        Hello from n8n!
-SIM ID:      (optional — leave empty to auto-select)
+Resource:   Message
+Operation:  Send
+Recipient:  +33612345678          (or an expression such as {{ $json.phone }})
+Text:       Thanks {{ $json.name }}, we received your request.
+SIM ID:     leave empty to let Unlimited Messaging pick one of your accounts
 ```
 
-## List messages
+### Find the messages that failed
 
 ```text
 Resource:    Message
 Operation:   List
-Return All:  true         ← auto-paginates through all pages
+Return All:  true
 Filters:
-  Status:    DELIVERED
-  Search:    invoice
+  Status:    FAILED
 ```
 
-## Links
+A step-by-step guide is available at [unlimitedmessaging.app/articles/n8n](https://unlimitedmessaging.app/articles/n8n?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node).
 
-- [Unlimited Messaging Dashboard](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node)
-- [API Documentation](https://docs.unlimitedmessaging.app)
-- [npm package](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
-- [Source code](https://github.com/unlimitedmessaging/unlimited-messaging-sdk/tree/main/sdk/n8n)
-- [Report an issue](https://github.com/unlimitedmessaging/unlimited-messaging-sdk/issues)
+## Compatibility
+
+- Built on the n8n nodes API version 1, works on current n8n releases (self-hosted).
+- Requires Node.js 18 or later on the n8n host.
+
+## Development
+
+```bash
+npm install
+npm run lint     # n8n community node rules
+npm run build    # compiles to dist/
+```
+
+To try your changes in a local n8n, see [Run your node locally](https://docs.n8n.io/integrations/creating-nodes/test/run-node-locally/).
+
+### Releasing
+
+Bump `version` in `package.json` and merge to `main`. The [publish workflow](.github/workflows/publish.yml) notices that this version is not on npm yet, publishes it with npm provenance from GitHub Actions, then tags it and creates the GitHub release. n8n detects the new version on npm and reviews it automatically.
+
+## Resources
+
+- [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node)
+- [n8n guide](https://unlimitedmessaging.app/articles/n8n?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node)
+- [API documentation](https://docs.unlimitedmessaging.app)
+- [TypeScript and Python SDKs](https://github.com/UnlimitedMessaging/unlimited-messaging-sdk)
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
+- [Discord](https://discord.gg/danrEJV5Xx)
 
 ## License
 
-MIT
+[MIT](LICENSE)

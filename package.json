@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-unlimited-messaging",
   "version": "0.1.35",
-  "description": "n8n community node for Unlimited Messaging — send and receive WhatsApp messages in your workflows on unlimitedmessaging.app",
+  "description": "n8n community node for Unlimited Messaging: send and read WhatsApp messages from your own number in n8n workflows",
   "keywords": [
     "n8n-community-node-package",
     "whatsapp",
@@ -19,11 +19,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/UnlimitedMessaging/unlimited-messaging-sdk.git",
-    "directory": "sdk/n8n"
+    "url": "git+https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging.git"
   },
   "bugs": {
-    "url": "https://github.com/UnlimitedMessaging/unlimited-messaging-sdk/issues"
+    "url": "https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging/issues"
   },
   "files": [
     "dist"

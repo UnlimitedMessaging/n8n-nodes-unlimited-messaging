@@ -1,0 +1,79 @@
+name: Publish
+
+# Publishes whatever version package.json holds, once: a push to main that
+# does not move the version is a no-op. Releasing is "bump the version, merge".
+#
+# n8n only reviews community nodes published from GitHub Actions with npm
+# provenance, so this is the only way the package is meant to reach npm.
+#
+# Authentication: npm Trusted Publishing (OIDC, no stored token) when it is
+# configured for this repository on npmjs.com, otherwise the NPM_TOKEN secret.
+# npm 11.5+ tries OIDC first and falls back to the token on its own.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tag + GitHub release
+      id-token: write # npm provenance and Trusted Publishing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Is this version already on npm?
+        id: check
+        run: |
+          NAME=$(node -pe "require('./package.json').name")
+          VERSION=$(node -pe "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "$NAME@$VERSION" version > /dev/null 2>&1; then
+            echo "$NAME@$VERSION is already published, nothing to do."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.publish == 'true'
+        run: npm ci
+
+      - if: steps.check.outputs.publish == 'true'
+        run: npm run lint
+
+      - if: steps.check.outputs.publish == 'true'
+        run: npm run build
+
+      - name: Publish to npm
+        if: steps.check.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance
+
+      - name: Tag and create the GitHub release
+        if: steps.check.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::warning::Release v$VERSION already exists"
+            exit 0
+          fi
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --generate-notes \
+            --latest
