@@ -92,7 +92,7 @@ export class UnlimitedMessaging implements INodeType {
 					{
 						name: 'Send',
 						value: 'send',
-						description: 'Send a WhatsApp message',
+						description: 'Send a WhatsApp message or an email',
 						action: 'Send a message',
 					},
 				],
@@ -125,7 +125,8 @@ export class UnlimitedMessaging implements INodeType {
 				required: true,
 				default: '',
 				placeholder: '+33612345678',
-				description: 'Phone number of the recipient in E.164 format',
+				description:
+					'Phone number of the recipient in E.164 format, or an email address to send by email (needs a Subject, under Additional Fields)',
 				displayOptions: { show: { resource: ['message'], operation: ['send'] } },
 			},
 			{
@@ -135,8 +136,42 @@ export class UnlimitedMessaging implements INodeType {
 				required: true,
 				default: '',
 				typeOptions: { rows: 3 },
-				description: 'Message content (max 1 600 characters)',
+				description: 'Message content (max 1 600 characters on WhatsApp)',
 				displayOptions: { show: { resource: ['message'], operation: ['send'] } },
+			},
+			{
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: { show: { resource: ['message'], operation: ['send'] } },
+				options: [
+					{
+						displayName: 'From Name',
+						name: 'fromName',
+						type: 'string',
+						default: '',
+						placeholder: 'Acme Team',
+						description:
+							'Email only: the sender name the recipient sees next to the address, as in "Acme Team" &lt;contact@acme.com&gt; (max 100 characters). Defaults to the sender name set on the email account.',
+					},
+					{
+						displayName: 'HTML',
+						name: 'html',
+						type: 'string',
+						default: '',
+						typeOptions: { rows: 4 },
+						description: 'Email only: rich body, sent alongside Text',
+					},
+					{
+						displayName: 'Subject',
+						name: 'subject',
+						type: 'string',
+						default: '',
+						description: 'Email subject. Required when the recipient is an email address.',
+					},
+				],
 			},
 			{
 				displayName: 'SIM ID',
@@ -237,8 +272,15 @@ export class UnlimitedMessaging implements INodeType {
 						const text = this.getNodeParameter('text', i) as string;
 						const simId = this.getNodeParameter('simId', i) as string;
 
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+
 						const body: IDataObject = { recipient, text };
 						if (simId) body.simId = simId;
+						// Empty fields are left out: the API refuses an empty subject or name.
+						for (const key of ['subject', 'html', 'fromName']) {
+							const value = typeof additional[key] === 'string' ? (additional[key] as string).trim() : '';
+							if (value) body[key] = value;
+						}
 
 						responseData = await request(this, 'unlimitedMessagingApi', {
 							method: 'POST',
