@@ -1,0 +1,115 @@
+{
+  "name": "Send WhatsApp appointment reminders from Google Sheets (your own number)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WhatsApp reminders from Google Sheets\n\nEvery morning at 9:00, this workflow reads your appointments sheet and sends a WhatsApp reminder to every customer booked for tomorrow, **from your own WhatsApp number** (no Meta Business account, no per-message fee).\n\n### Setup (5 minutes)\n1. Create a free account on [unlimitedmessaging.app](https://unlimitedmessaging.app) and link your WhatsApp by scanning a QR code.\n2. Create an API key (API access page) and add it as an **Unlimited Messaging API** credential.\n3. Make a Google Sheet with the columns `name`, `phone` (international format, e.g. +5511987654321), `date` (YYYY-MM-DD) and `time`.\n4. Pick that sheet in the **Read appointments** node.\n\nChange the text in **Send WhatsApp reminder** to match your business.",
+        "height": 460,
+        "width": 420
+      },
+      "id": "a1f0c2d4-0001-4c1e-9a10-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-520, -180]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "a1f0c2d4-0002-4c1e-9a10-000000000002",
+      "name": "Every day at 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0003-4c1e-9a10-000000000003",
+      "name": "Read appointments",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0d1e2f3-0001-4a5b-8c9d-000000000001",
+              "leftValue": "={{ $json.date }}",
+              "rightValue": "={{ $now.plus(1, 'day').toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0004-4c1e-9a10-000000000004",
+      "name": "Booked for tomorrow",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $json.phone }}",
+        "text": "=Hi {{ $json.name }}, this is a reminder of your appointment tomorrow at {{ $json.time }}. Reply to this message if you need to change it. See you soon!",
+        "additionalFields": {}
+      },
+      "id": "a1f0c2d4-0005-4c1e-9a10-000000000005",
+      "name": "Send WhatsApp reminder",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Every day at 9:00": {
+      "main": [[{ "node": "Read appointments", "type": "main", "index": 0 }]]
+    },
+    "Read appointments": {
+      "main": [[{ "node": "Booked for tomorrow", "type": "main", "index": 0 }]]
+    },
+    "Booked for tomorrow": {
+      "main": [[{ "node": "Send WhatsApp reminder", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
