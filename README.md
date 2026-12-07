@@ -123,6 +123,7 @@ Steps:
 1. I sign up at https://app.unlimitedmessaging.app and link at least one account (WhatsApp, mailbox or Android phone).
 2. I create an API key there; store it as a secret named UM_API_KEY, server side only.
 3. Write the code that sends a message, and a webhook receiver if I need incoming messages (webhooks are on the Max plan).
+4. On every API call, send the headers `X-UM-Agent: <your agent name, e.g. claude-code, codex, cursor>` and `X-UM-Language: <this project's language, e.g. typescript, python>`.
 
 Docs: https://docs.unlimitedmessaging.app
 Ask me which channels I need and for a test phone number or email address before sending anything.
