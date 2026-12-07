@@ -37,7 +37,7 @@ export class UnlimitedMessagingApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: 'https://api.unlimitedmessaging.app',
-			url: '/sim',
+			url: '/account',
 			method: 'GET',
 		},
 	};

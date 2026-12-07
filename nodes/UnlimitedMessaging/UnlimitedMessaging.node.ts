@@ -44,7 +44,8 @@ export class UnlimitedMessaging implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + " " + $parameter["resource"]}}',
-		description: 'Send and receive WhatsApp messages via the Unlimited Messaging API',
+		description:
+			'Send and read WhatsApp, email and SMS messages from your own accounts via the Unlimited Messaging API',
 		defaults: { name: 'Unlimited Messaging' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -62,9 +63,11 @@ export class UnlimitedMessaging implements INodeType {
 				name: 'resource',
 				type: 'options',
 				noDataExpression: true,
+				// 'sim' is the value saved workflows store, so it stays: only the label
+				// follows the API's rename of SIMs to accounts.
 				options: [
+					{ name: 'Account', value: 'sim' },
 					{ name: 'Message', value: 'message' },
-					{ name: 'SIM', value: 'sim' },
 				],
 				default: 'message',
 			},
@@ -92,14 +95,14 @@ export class UnlimitedMessaging implements INodeType {
 					{
 						name: 'Send',
 						value: 'send',
-						description: 'Send a WhatsApp message or an email',
+						description: 'Send a WhatsApp message, an email or an SMS',
 						action: 'Send a message',
 					},
 				],
 				default: 'send',
 			},
 
-			// ─── SIM operations ─────────────────────────────────────────────────
+			// ─── Account operations (resource value 'sim', kept for saved workflows)
 			{
 				displayName: 'Operation',
 				name: 'operation',
@@ -110,8 +113,8 @@ export class UnlimitedMessaging implements INodeType {
 					{
 						name: 'List',
 						value: 'list',
-						description: 'List all linked SIM cards (WhatsApp accounts)',
-						action: 'List sims',
+						description: 'List your linked accounts (WhatsApp numbers, mailboxes, Android phones for SMS)',
+						action: 'List accounts',
 					},
 				],
 				default: 'list',
@@ -126,7 +129,7 @@ export class UnlimitedMessaging implements INodeType {
 				default: '',
 				placeholder: '+33612345678',
 				description:
-					'Phone number of the recipient in E.164 format, or an email address to send by email (needs a Subject, under Additional Fields)',
+					'Phone number of the recipient in E.164 format, or an email address to send by email (needs a Subject, under Additional Fields). A phone number goes by WhatsApp, or by SMS when Account ID names an SMS account.',
 				displayOptions: { show: { resource: ['message'], operation: ['send'] } },
 			},
 			{
@@ -174,12 +177,14 @@ export class UnlimitedMessaging implements INodeType {
 				],
 			},
 			{
-				displayName: 'SIM ID',
+				// Internal name stays 'simId' so saved workflows keep their value; it is
+				// sent to the API as accountId.
+				displayName: 'Account ID',
 				name: 'simId',
 				type: 'string',
 				default: '',
 				description:
-					'ID of the SIM card (WhatsApp account) to send from. Leave empty to let Unlimited Messaging pick one automatically.',
+					'ID of the account to send from (WhatsApp number, mailbox or Android phone for SMS), as returned by Account > List. Leave empty to use your only active account on the channel.',
 				displayOptions: { show: { resource: ['message'], operation: ['send'] } },
 			},
 
@@ -227,29 +232,44 @@ export class UnlimitedMessaging implements INodeType {
 						name: 'status',
 						type: 'options',
 						options: [
+							{ name: 'Cancelled', value: 'CANCELLED' },
 							{ name: 'Delivered', value: 'DELIVERED' },
 							{ name: 'Failed', value: 'FAILED' },
 							{ name: 'Pending', value: 'PENDING' },
 							{ name: 'Read', value: 'READ' },
 							{ name: 'Sending', value: 'SENDING' },
 							{ name: 'Sent', value: 'SENT' },
+							{ name: 'Undeliverable', value: 'UNDELIVERABLE' },
 						],
 						default: 'SENT',
 						description: 'Filter messages by delivery status',
 					},
 					{
-						displayName: 'SIM ID',
+						// Internal name stays 'simId' for saved workflows; sent as messagingAccountId.
+						displayName: 'Account ID',
 						name: 'simId',
 						type: 'string',
 						default: '',
-						description: 'Filter messages from a specific SIM card',
+						description: 'Only the messages of one account',
+					},
+					{
+						displayName: 'Channel',
+						name: 'channel',
+						type: 'options',
+						options: [
+							{ name: 'Email', value: 'EMAIL' },
+							{ name: 'SMS', value: 'SMS' },
+							{ name: 'WhatsApp', value: 'WHATSAPP' },
+						],
+						default: 'WHATSAPP',
+						description: 'Only the messages of one channel',
 					},
 					{
 						displayName: 'Search',
 						name: 'search',
 						type: 'string',
 						default: '',
-						description: 'Full-text search in message content',
+						description: 'Text search in the content, the subject, the contact and the sender name',
 					},
 				],
 			},
@@ -275,7 +295,7 @@ export class UnlimitedMessaging implements INodeType {
 						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
 
 						const body: IDataObject = { recipient, text };
-						if (simId) body.simId = simId;
+						if (simId) body.accountId = simId;
 						// Empty fields are left out: the API refuses an empty subject or name.
 						for (const key of ['subject', 'html', 'fromName']) {
 							const value = typeof additional[key] === 'string' ? (additional[key] as string).trim() : '';
@@ -301,9 +321,14 @@ export class UnlimitedMessaging implements INodeType {
 						const filters = this.getNodeParameter('filters', i) as IDataObject;
 
 						// Strip empty strings so they don't appear in the query string
-						const cleanFilters = Object.fromEntries(
+						const cleanFilters: IDataObject = Object.fromEntries(
 							Object.entries(filters).filter(([, v]) => v !== '' && v !== null && v !== undefined),
 						);
+						// The filter keeps its saved name, simId; the API calls it messagingAccountId.
+						if (cleanFilters.simId) {
+							cleanFilters.messagingAccountId = cleanFilters.simId;
+							delete cleanFilters.simId;
+						}
 
 						if (returnAll) {
 							const all: IDataObject[] = [];
@@ -338,11 +363,17 @@ export class UnlimitedMessaging implements INodeType {
 					}
 				} else if (resource === 'sim') {
 					if (operation === 'list') {
-						responseData = (await request(this, 'unlimitedMessagingApi', {
+						const accounts = (await request(this, 'unlimitedMessagingApi', {
 							method: 'GET',
-							url: `${BASE_URL}/sim`,
+							url: `${BASE_URL}/account`,
 							json: true,
 						})) as unknown as IDataObject[];
+						// GET /sim (removed 2026-12-16) also returned `type`, derived from the
+						// owner. Kept on each item so workflows that read it keep working.
+						responseData = accounts.map((account) => ({
+							type: account.owner === 'SYSTEM' ? 'SYSTEM' : 'USER',
+							...account,
+						}));
 					} else {
 						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, { itemIndex: i });
 					}
