@@ -47,7 +47,7 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@n8n/eslint-plugin-community-nodes": "^0.21.0",
+    "@n8n/eslint-plugin-community-nodes": "^1.5.0",
     "@types/node": "^18.0.0",
     "@typescript-eslint/parser": "^8.62.0",
     "copyfiles": "^2.4.1",
