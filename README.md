@@ -1,11 +1,12 @@
 # n8n-nodes-unlimited-messaging
 
-Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node): send and read WhatsApp, email and SMS from your own accounts, straight from your n8n workflows: your WhatsApp number (linked by QR code), your mailbox (IMAP/SMTP) and your Android phone (SMS through the free open source app). No Meta Business verification, no template approval, no per-message fee.
-
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
 [![npm downloads](https://img.shields.io/npm/dm/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
 [![CI](https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/n8n-nodes-unlimited-messaging/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging/actions/workflows/ci.yml)
 [![License](https://img.shields.io/npm/l/n8n-nodes-unlimited-messaging?style=flat-square)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging/badge)](https://scorecard.dev/viewer/?uri=github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)
+
+Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node): send and read WhatsApp, email and SMS from your own accounts, straight from your n8n workflows: your WhatsApp number (linked by QR code), your mailbox (IMAP/SMTP) and your Android phone (SMS through the free open source app). No Meta Business verification, no template approval, no per-message fee.
 
 [Features](#features) · [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Examples](#examples) · [AI prompt](#ai-prompt) · [Compatibility](#compatibility) · [Development](#development) · [Resources](#resources)
 
