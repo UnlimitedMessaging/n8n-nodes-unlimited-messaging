@@ -1,13 +1,22 @@
 # n8n-nodes-unlimited-messaging
 
-Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node): send and read WhatsApp messages from your own number, straight from your n8n workflows. No Meta Business verification, no template approval, no per-message fee.
+Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node): send and read WhatsApp, email and SMS from your own accounts, straight from your n8n workflows: your WhatsApp number (linked by QR code), your mailbox (IMAP/SMTP) and your Android phone (SMS through the free open source app). No Meta Business verification, no template approval, no per-message fee.
 
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
 [![npm downloads](https://img.shields.io/npm/dm/n8n-nodes-unlimited-messaging?style=flat-square&color=cb0000)](https://www.npmjs.com/package/n8n-nodes-unlimited-messaging)
 [![CI](https://img.shields.io/github/actions/workflow/status/UnlimitedMessaging/n8n-nodes-unlimited-messaging/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging/actions/workflows/ci.yml)
 [![License](https://img.shields.io/npm/l/n8n-nodes-unlimited-messaging?style=flat-square)](LICENSE)
 
-[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Examples](#examples) · [Compatibility](#compatibility) · [Development](#development) · [Resources](#resources)
+[Features](#features) · [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Examples](#examples) · [AI prompt](#ai-prompt) · [Compatibility](#compatibility) · [Development](#development) · [Resources](#resources)
+
+## Features
+
+- **WhatsApp** from your own number: send to a phone number or a group, read sent and received messages.
+- **Email** from your own mailbox: subject, HTML body and sender name.
+- **SMS** from your own Android phone, through the free open source [Android app](https://github.com/UnlimitedMessaging/unlimited-messaging-android).
+- **Read your history**: list messages with filters (channel, status, account, text search) and automatic pagination, or get one message with its delivery status.
+- **Usable as an AI agent tool** in n8n.
+- **Free plan**: EUR 0, no credit card, unlimited WhatsApp messages. Every plan includes email and SMS. Medium is EUR 13/month, Max EUR 19/month (webhooks, media and attachments are on Max). See [pricing](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node).
 
 ## Installation
 
@@ -21,7 +30,7 @@ n8n-nodes-unlimited-messaging
 
 ## Credentials
 
-1. Create a free account on [app.unlimitedmessaging.app](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and link your WhatsApp number by scanning a QR code.
+1. Create a free account on [app.unlimitedmessaging.app](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and link at least one account: your WhatsApp number (scan a QR code), your mailbox, or your Android phone for SMS (install the app and sign in).
 2. Open the [API page](https://app.unlimitedmessaging.app/api?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and generate an API token.
 3. In n8n, create a credential of type **Unlimited Messaging API** and paste the token.
 4. Click **Test**: n8n calls the API with your token and confirms it is valid.
@@ -32,15 +41,19 @@ n8n-nodes-unlimited-messaging
 
 | Operation | What it does |
 | --------- | ------------ |
-| **Send**  | Send a WhatsApp message to a phone number |
+| **Send**  | Send one message: by WhatsApp to a phone number or group, by email to an email address (with a Subject), or by SMS to a phone number when **Account ID** is one of your SMS accounts |
 | **Get**   | Get one message by its ID, with its delivery status |
-| **List**  | List messages, filtered by status, account or text search, with automatic pagination |
+| **List**  | List messages, filtered by channel, status, account or text search, with automatic pagination |
 
-### SIM
+### Account
 
 | Operation | What it does |
 | --------- | ------------ |
-| **List**  | List the WhatsApp accounts linked to your Unlimited Messaging account |
+| **List**  | List the accounts linked to your Unlimited Messaging account (WhatsApp numbers, mailboxes, Android phones for SMS), with their `id` to use as **Account ID** |
+
+Sending on several channels in one request (`to` + `channels`) is available through the [API and SDKs](https://docs.unlimitedmessaging.app), not yet in this node.
+
+> The Account resource was called **SIM** in earlier versions. Existing workflows keep working unchanged: only the labels changed.
 
 ## Examples
 
@@ -53,7 +66,30 @@ Resource:   Message
 Operation:  Send
 Recipient:  +33612345678          (or an expression such as {{ $json.phone }})
 Text:       Thanks {{ $json.name }}, we received your request.
-SIM ID:     leave empty to let Unlimited Messaging pick one of your accounts
+Account ID: leave empty to use your only WhatsApp account
+```
+
+### Send an email
+
+```text
+Resource:   Message
+Operation:  Send
+Recipient:  {{ $json.email }}
+Text:       Your order has shipped.
+Additional Fields:
+  Subject:  Your order has shipped
+```
+
+### Send an SMS
+
+Run **Account > List** once and copy the `id` of the account whose `channel` is `SMS`, then:
+
+```text
+Resource:   Message
+Operation:  Send
+Recipient:  +33612345678
+Text:       Your code is 482913
+Account ID: <the id of your SMS account>
 ```
 
 ### Find the messages that failed
@@ -67,6 +103,30 @@ Filters:
 ```
 
 A step-by-step guide is available at [unlimitedmessaging.app/articles/n8n](https://unlimitedmessaging.app/articles/n8n?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node).
+
+## AI prompt
+
+Paste this into Claude Code, Cursor, Codex, Lovable or any coding assistant to get started:
+
+~~~text
+Add Unlimited Messaging (https://unlimitedmessaging.app) to this project so it can send and receive WhatsApp, email and SMS.
+
+What it is: one API that sends from my own accounts, my WhatsApp number (linked by QR code), my mailbox (IMAP/SMTP) and my Android phone (SMS through the free open source app). The Free plan has unlimited messages and needs no credit card.
+
+Pick the integration that fits this project:
+- SDK: TypeScript `npm install @unlimited-messaging/sdk`, Python `pip install unlimited-messaging`.
+- REST API: POST https://api.unlimitedmessaging.app/message with `Authorization: Bearer <UM_API_KEY>`, up to three channels (WHATSAPP, EMAIL, SMS) in one request.
+- MCP server: https://mcp.unlimitedmessaging.app (OAuth 2.1), to send and read messages straight from an AI assistant.
+- No code: the n8n node or the WordPress / WooCommerce plugin.
+
+Steps:
+1. I sign up at https://app.unlimitedmessaging.app and link at least one account (WhatsApp, mailbox or Android phone).
+2. I create an API key there; store it as a secret named UM_API_KEY, server side only.
+3. Write the code that sends a message, and a webhook receiver if I need incoming messages (webhooks are on the Max plan).
+
+Docs: https://docs.unlimitedmessaging.app
+Ask me which channels I need and for a test phone number or email address before sending anything.
+~~~
 
 ## Compatibility
 
@@ -93,6 +153,8 @@ Bump `version` in `package.json` and merge to `main`. The [publish workflow](.gi
 - [n8n guide](https://unlimitedmessaging.app/articles/n8n?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node)
 - [API documentation](https://docs.unlimitedmessaging.app)
 - [TypeScript and Python SDKs](https://github.com/UnlimitedMessaging/unlimited-messaging-sdk)
+- [MCP server](https://github.com/UnlimitedMessaging/unlimited-messaging-mcp)
+- [Android SMS gateway app](https://github.com/UnlimitedMessaging/unlimited-messaging-android)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [Discord](https://discord.gg/danrEJV5Xx)
 
