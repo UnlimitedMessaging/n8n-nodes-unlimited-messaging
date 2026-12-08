@@ -6,9 +6,9 @@ name: Publish
 # n8n only reviews community nodes published from GitHub Actions with npm
 # provenance, so this is the only way the package is meant to reach npm.
 #
-# Authentication: npm Trusted Publishing (OIDC, no stored token) when it is
-# configured for this repository on npmjs.com, otherwise the NPM_TOKEN secret.
-# npm 11.5+ tries OIDC first and falls back to the token on its own.
+# Authentication: npm Trusted Publishing only (OIDC, no stored token),
+# configured for this repository on npmjs.com. The package requires 2FA and
+# disallows tokens.
 
 on:
   push:
@@ -62,8 +62,6 @@ jobs:
 
       - name: Publish to npm
         if: steps.check.outputs.publish == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance
 
       - name: Tag and create the GitHub release
