@@ -313,7 +313,7 @@ export class UnlimitedMessaging implements INodeType {
 
 						responseData = await request(this, 'unlimitedMessagingApi', {
 							method: 'GET',
-							url: `${BASE_URL}/message/${messageId}`,
+							url: `${BASE_URL}/message/${encodeURIComponent(messageId)}`,
 							json: true,
 						});
 					} else if (operation === 'list') {
