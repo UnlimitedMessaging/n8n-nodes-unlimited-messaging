@@ -105,6 +105,10 @@ Filters:
 
 A step-by-step guide is available at [unlimitedmessaging.app/articles/n8n](https://unlimitedmessaging.app/articles/n8n?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node).
 
+### Ready-made workflows
+
+Six workflows to import, from an AI agent answering WhatsApp to WooCommerce order confirmations and a daily AI digest of your messages: see [`templates/`](templates).
+
 ## AI prompt
 
 Paste this into Claude Code, Cursor, Codex, Lovable or any coding assistant to get started:

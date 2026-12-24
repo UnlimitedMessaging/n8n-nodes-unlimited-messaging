@@ -1,0 +1,438 @@
+{
+  "name": "Log incoming WhatsApp messages to Google Sheets and auto-reply after hours",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WhatsApp inbox in Google Sheets, with an after-hours reply\nEvery WhatsApp message received on your own number becomes a row in a Google Sheet (time, number, name, text). Outside your opening hours, the customer also gets an automatic \"we are closed, we answer tomorrow\" reply.\n\nUseful for small teams who want a shared log of requests, a lightweight CRM, or proof of what was asked and when.\n\n### How it works\n1. Unlimited Messaging calls the webhook for each message received.\n2. Groups and your own messages are skipped.\n3. The message is appended to your sheet.\n4. If it arrives outside **Opening hours**, an away message is sent back from the same number.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=inbox_sheets) account and link your WhatsApp by QR code. Webhooks need the Max plan.\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add your API key as an **Unlimited Messaging API** credential.\n3. Create a sheet with the headers `received_at`, `phone`, `name`, `message`, and pick it in **Append to sheet**.\n4. Set your timezone, hours and away text in **Opening hours**.\n5. In Unlimited Messaging, open **Webhooks** (Max plan), add the **Production URL** of the **Incoming WhatsApp message** node, tick the `message.received` event and the WhatsApp channel, then activate this workflow.",
+        "height": 640,
+        "width": 520,
+        "color": 1
+      },
+      "id": "c2063d07-d91b-5748-bda8-74dba06660ed",
+      "name": "Note overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Receive\nOnly real inbound WhatsApp messages go on.",
+        "height": 320,
+        "width": 500,
+        "color": 7
+      },
+      "id": "2b4b7bfc-d260-5e2e-8a10-0edbca7d75f6",
+      "name": "Note receive",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Log\nOne row per message in your sheet.",
+        "height": 320,
+        "width": 460,
+        "color": 7
+      },
+      "id": "81b15c31-c3cf-5e3b-aead-0dafd150e46b",
+      "name": "Note log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        340,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## After hours\nAway reply only outside opening hours.",
+        "height": 320,
+        "width": 480,
+        "color": 7
+      },
+      "id": "de4947b8-4889-55e9-92d0-dbae7b3fa2d0",
+      "name": "Note away",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Keep this URL private\nAnyone who knows it can trigger the workflow. Keep the random path, do not share it, and regenerate it if it leaks.",
+        "height": 120,
+        "width": 300,
+        "color": 3
+      },
+      "id": "46e25e7c-f3b5-5d33-a5a9-727b6a500716",
+      "name": "Note warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f46550aa-69f1-5b2f-a687-9c5d857fb2ff",
+        "options": {}
+      },
+      "id": "2aa8eeba-aecc-5ef9-a4cb-70671773aa7b",
+      "name": "Incoming WhatsApp message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        0
+      ],
+      "webhookId": "4e8c010a-4f83-5901-91c6-fc09532b6da0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c571777f-eef3-5071-b244-9a1cfa75a65b",
+              "leftValue": "={{ $json.body.type }}",
+              "rightValue": "message.received",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "5d4e9a70-6d9b-5d4f-83c7-60e6a3c8243e",
+              "leftValue": "={{ $json.body.data.channel.type }}",
+              "rightValue": "WHATSAPP",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "01e97bb7-a9a0-53e5-9b67-0349c41ad67d",
+              "leftValue": "={{ $json.body.data.channel.conversation.isGroup }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3753fa62-2b30-588e-ba9c-63b1aac7ca42",
+              "leftValue": "={{ $json.body.data.message.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3f95d89c-a2c8-5e0a-84ea-c2e4e2a870de",
+              "leftValue": "={{ $json.body.data.message.content }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "81fe25c7-a4d0-5aab-a704-55bb1dd86058",
+      "name": "Only inbound WhatsApp",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "247cf4fd-7ff5-560f-8073-163f5d10e56e",
+              "name": "timezone",
+              "value": "Europe/Paris",
+              "type": "string"
+            },
+            {
+              "id": "30206132-637a-5179-a1d2-0a507111cef6",
+              "name": "openHour",
+              "value": "9",
+              "type": "number"
+            },
+            {
+              "id": "856d4ead-3015-592a-a373-bd61fae392af",
+              "name": "closeHour",
+              "value": "18",
+              "type": "number"
+            },
+            {
+              "id": "c0807ce6-255f-55de-b4be-d72e32732072",
+              "name": "openDays",
+              "value": "1,2,3,4,5",
+              "type": "string"
+            },
+            {
+              "id": "43e4f908-7f8e-5aac-830e-a70ca648b7e7",
+              "name": "awayMessage",
+              "value": "Thanks for your message! We are closed right now and will answer you as soon as we open.",
+              "type": "string"
+            },
+            {
+              "id": "04e36db5-5ad5-56e2-b0f0-0c8c47332aae",
+              "name": "received_at",
+              "value": "={{ $json.body.data.message.receivedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "f8a485d7-2d7a-5998-87b6-b968287079f3",
+              "name": "phone",
+              "value": "={{ $json.body.data.channel.conversation.address }}",
+              "type": "string"
+            },
+            {
+              "id": "beee94b8-1682-5255-8c29-b93bb4a26a23",
+              "name": "name",
+              "value": "={{ $json.body.data.message.senderName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "352ebd8c-3f44-5e3f-9d2a-ab7499cdcc02",
+              "name": "message",
+              "value": "={{ $json.body.data.message.content }}",
+              "type": "string"
+            },
+            {
+              "id": "c44eb84d-79ed-52b4-bb65-82c73cdf2db5",
+              "name": "accountId",
+              "value": "={{ $json.body.data.channel.account.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5be83c9a-17a1-5e49-8f0f-c30eb2af620e",
+      "name": "Opening hours",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received_at": "={{ $json.received_at }}",
+            "phone": "={{ $json.phone }}",
+            "name": "={{ $json.name }}",
+            "message": "={{ $json.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f9e0565-6834-530b-94dc-e89167501bb8",
+      "name": "Append to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dcbe01a3-25f2-5812-87d3-4d9aa267a5e0",
+              "leftValue": "={{ (() => { const now = $now.setZone($('Opening hours').item.json.timezone); const days = $('Opening hours').item.json.openDays.split(',').map(Number); return !days.includes(now.weekday) || now.hour < $('Opening hours').item.json.openHour || now.hour >= $('Opening hours').item.json.closeHour; })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c42e280-914d-52d3-95ec-ca756d5cfecc",
+      "name": "Closed now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $('Opening hours').item.json.phone }}",
+        "text": "={{ $('Opening hours').item.json.awayMessage }}",
+        "additionalFields": {},
+        "simId": "={{ $('Opening hours').item.json.accountId }}"
+      },
+      "id": "63b52683-adb9-59e7-96e1-c4fc7acfe629",
+      "name": "Send away message",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Incoming WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "Only inbound WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only inbound WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Opening hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opening hours": {
+      "main": [
+        [
+          {
+            "node": "Append to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to sheet": {
+      "main": [
+        [
+          {
+            "node": "Closed now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Closed now?": {
+      "main": [
+        [
+          {
+            "node": "Send away message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

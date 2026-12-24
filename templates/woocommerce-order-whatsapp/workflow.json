@@ -1,0 +1,249 @@
+{
+  "name": "Send WooCommerce order confirmations on WhatsApp from your own number",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WooCommerce order confirmations on WhatsApp\nEach new WooCommerce order sends the customer a WhatsApp confirmation from your shop's own number (order number, total, what happens next) and pings you on WhatsApp so you can prepare it.\n\nWhatsApp messages are read far more than order emails, and customers can answer the same chat with questions.\n\n### How it works\n1. **New WooCommerce order** fires on `order.created`.\n2. Orders without a billing phone are skipped.\n3. The customer gets the confirmation, then the shop owner gets a short alert.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=woocommerce_order) account and link the shop's WhatsApp number by QR code.\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add your API key as an **Unlimited Messaging API** credential.\n3. Add your WooCommerce credential (REST API key) to the trigger.\n4. Set your own number and the message texts in **Shop settings**. Make the checkout phone field required and ask for the international format.\n\n### Customization\nAdd a Switch on `status` with a WooCommerce `order.updated` trigger to also send \"shipped\" and \"delivered\" messages. Prefer no n8n? The [Unlimited Messaging WordPress plugin](https://unlimitedmessaging.app/wordpress?utm_source=n8n&utm_medium=template&utm_campaign=woocommerce_order) does the same inside WooCommerce.",
+        "height": 620,
+        "width": 520,
+        "color": 1
+      },
+      "id": "94763b59-2027-5760-a094-cb31082e65aa",
+      "name": "Note overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New order\nSkip orders without a phone.",
+        "height": 320,
+        "width": 480,
+        "color": 7
+      },
+      "id": "55344f2b-9175-5f24-bbd7-484e2b8d9f2f",
+      "name": "Note order",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Notify\nCustomer first, then the shop owner.",
+        "height": 320,
+        "width": 760,
+        "color": 7
+      },
+      "id": "61ba54ef-4ef5-5cf9-8240-c4626aa2b13a",
+      "name": "Note notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "event": "order.created"
+      },
+      "id": "9e04693f-0052-54d7-9250-a19d34365520",
+      "name": "New WooCommerce order",
+      "type": "n8n-nodes-base.wooCommerceTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        0
+      ],
+      "webhookId": "e3c70700-3b98-5298-9fab-6f6b31fc8fdb"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5df78d41-126f-57b3-98e7-e51d834f6db4",
+              "leftValue": "={{ $json.billing.phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2433054d-0ac3-58eb-bd76-c4079e16ddfa",
+      "name": "Has a phone",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0665fbb-a455-53d3-b957-f3d4acd30b39",
+              "name": "ownerPhone",
+              "value": "+33639980000",
+              "type": "string"
+            },
+            {
+              "id": "ede71b44-6199-5972-be6f-09be66a556ff",
+              "name": "shopName",
+              "value": "Example Shop",
+              "type": "string"
+            },
+            {
+              "id": "d6bb7c44-0dc6-5787-820e-1fe58eed9d13",
+              "name": "customerPhone",
+              "value": "={{ $json.billing.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "a0c05eff-e4d0-5dd0-9a32-0c703d66b4df",
+              "name": "firstName",
+              "value": "={{ $json.billing.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "cca5637d-5660-5775-931b-73100906a8eb",
+              "name": "orderNumber",
+              "value": "={{ $json.number }}",
+              "type": "string"
+            },
+            {
+              "id": "546c118b-26cd-595f-8614-8ce3dc2fa5a5",
+              "name": "total",
+              "value": "={{ $json.total }} {{ $json.currency }}",
+              "type": "string"
+            },
+            {
+              "id": "b2b1b633-67bf-5c26-b5cf-6fd5a30b5f5d",
+              "name": "items",
+              "value": "={{ $json.line_items.map(i => i.quantity + ' x ' + i.name).join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d14fbd5-4af3-5e3f-97f3-78f25065ab8c",
+      "name": "Shop settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $json.customerPhone }}",
+        "text": "=Hi {{ $json.firstName }}, thank you for your order #{{ $json.orderNumber }} at {{ $json.shopName }}!\n{{ $json.items }}\nTotal: {{ $json.total }}\nWe will message you here when it ships. Reply to this chat with any question.",
+        "additionalFields": {},
+        "simId": ""
+      },
+      "id": "c79cb2fd-4295-5a0b-963e-41e5f11234bd",
+      "name": "WhatsApp the customer",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $('Shop settings').item.json.ownerPhone }}",
+        "text": "=New order #{{ $('Shop settings').item.json.orderNumber }}: {{ $('Shop settings').item.json.items }} ({{ $('Shop settings').item.json.total }})",
+        "additionalFields": {},
+        "simId": ""
+      },
+      "id": "95155216-71f5-5281-b9c5-35a7c44c8d68",
+      "name": "Alert the shop owner",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        860,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "New WooCommerce order": {
+      "main": [
+        [
+          {
+            "node": "Has a phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a phone": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop settings": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp the customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp the customer": {
+      "main": [
+        [
+          {
+            "node": "Alert the shop owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
