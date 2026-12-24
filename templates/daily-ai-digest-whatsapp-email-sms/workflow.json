@@ -167,7 +167,7 @@
         "options": {}
       },
       "id": "76c48a27-9a73-5dcd-8678-9db7868293d2",
-      "name": "OpenAI Chat Model",
+      "name": "OpenAI model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
@@ -259,7 +259,7 @@
         ]
       ]
     },
-    "OpenAI Chat Model": {
+    "OpenAI model": {
       "ai_languageModel": [
         [
           {

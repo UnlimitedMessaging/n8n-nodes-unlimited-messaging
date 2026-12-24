@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI agent that answers your WhatsApp\nCustomers write to your own WhatsApp number; an AI agent answers in their language from your business facts, remembers each conversation, and leaves the rest to you.\n\n### How it works\n1. Unlimited Messaging calls the **Incoming WhatsApp message** webhook for every message received on your number.\n2. Groups, your own messages and messages without text are skipped.\n3. The **AI Agent** writes a reply with the OpenAI model, keeping the last 10 messages of that chat as memory.\n4. **Send WhatsApp reply** answers from the same number, in the same chat.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=ai_agent) account and link your WhatsApp by QR code. Webhooks need the Max plan.\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add an **Unlimited Messaging API** credential with your API key.\n3. Add your OpenAI credential to **OpenAI Chat Model**.\n4. Put your hours, prices and rules in **Business facts**.\n5. In Unlimited Messaging, open **Webhooks** (Max plan), add the **Production URL** of the **Incoming WhatsApp message** node, tick the `message.received` event and the WhatsApp channel, then activate this workflow.\n\n### Customization\nSwap the chat model for Claude, Gemini or a local model, or give the agent tools (Google Calendar, a CRM) to book or look things up.",
+        "content": "## AI agent that answers your WhatsApp\nCustomers write to your own WhatsApp number; an AI agent answers in their language from your business facts, remembers each conversation, and leaves the rest to you.\n\n### How it works\n1. Unlimited Messaging calls the **Incoming WhatsApp message** webhook for every message received on your number.\n2. Groups, your own messages and messages without text are skipped.\n3. The **Write the reply with AI** writes a reply with the OpenAI model, keeping the last 10 messages of that chat as memory.\n4. **Send WhatsApp reply** answers from the same number, in the same chat.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=ai_agent) account and link your WhatsApp by QR code. Webhooks need the Max plan.\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add an **Unlimited Messaging API** credential with your API key.\n3. Add your OpenAI credential to **OpenAI model**.\n4. Put your hours, prices and rules in **Business facts**.\n5. In Unlimited Messaging, open **Webhooks** (Max plan), add the **Production URL** of the **Incoming WhatsApp message** node, tick the `message.received` event and the WhatsApp channel, then activate this workflow.\n\n### Customization\nSwap the chat model for Claude, Gemini or a local model, or give the agent tools (Google Calendar, a CRM) to book or look things up.",
         "height": 620,
         "width": 520,
         "color": 1
@@ -231,7 +231,7 @@
         }
       },
       "id": "d4cedf40-82e5-53d3-909c-4f56e4c0fc69",
-      "name": "AI Agent",
+      "name": "Write the reply with AI",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2,
       "position": [
@@ -249,7 +249,7 @@
         "options": {}
       },
       "id": "287949f1-d12b-55a2-ba8a-7b322ad52d0d",
-      "name": "OpenAI Chat Model",
+      "name": "OpenAI model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
@@ -318,18 +318,18 @@
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Write the reply with AI",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "OpenAI Chat Model": {
+    "OpenAI model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Write the reply with AI",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -340,14 +340,14 @@
       "ai_memory": [
         [
           {
-            "node": "AI Agent",
+            "node": "Write the reply with AI",
             "type": "ai_memory",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent": {
+    "Write the reply with AI": {
       "main": [
         [
           {

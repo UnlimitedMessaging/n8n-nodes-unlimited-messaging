@@ -20,7 +20,7 @@ Small businesses, freelancers and support teams who get questions on WhatsApp al
 
 ## Setup
 1. Add an **Unlimited Messaging API** credential with the API key from the app's API page.
-2. Add your OpenAI credential to **OpenAI Chat Model**.
+2. Add your OpenAI credential to **OpenAI model**.
 3. Write your opening hours, prices and rules in **Business facts**.
 4. Activate the workflow, copy the **Production URL** of **Incoming WhatsApp message**, and add it in Unlimited Messaging > Webhooks with the `message.received` event and the WhatsApp channel.
 5. Send "hi" to your number from another phone.
