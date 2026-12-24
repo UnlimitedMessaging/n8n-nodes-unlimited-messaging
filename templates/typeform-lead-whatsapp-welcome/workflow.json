@@ -1,0 +1,189 @@
+{
+  "name": "Welcome new Typeform leads on WhatsApp and alert your team by email",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Answer new leads on WhatsApp in seconds\nWhen someone fills in your Typeform, they get a personal WhatsApp message from your own number straight away, and your team gets an email with the lead's details. Leads contacted within minutes convert far better than leads called back the next day.\n\n### How it works\n1. **New Typeform response** fires on each submission.\n2. **Lead fields** picks the name, phone and need from the answers.\n3. The lead gets a WhatsApp welcome message from your number.\n4. Your team gets an email from your own mailbox, through the same node.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=typeform_lead) account, link your WhatsApp by QR code and, for the team alert, your mailbox (any IMAP/SMTP mailbox, Gmail included).\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add your API key as an **Unlimited Messaging API** credential.\n3. Add your Typeform credential and pick the form. Ask for the phone number in international format (+33..., +55...).\n4. In **Lead fields**, match the three expressions to your question titles and set the team email.\n\n### Customization\nReplace Typeform with Tally, Jotform, an n8n Form or a website webhook; send the team alert by WhatsApp instead of email by putting a phone number in **teamContact**.",
+        "height": 600,
+        "width": 520,
+        "color": 1
+      },
+      "id": "11577adf-dce7-522b-8480-09cdbba335ea",
+      "name": "Note overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Collect\nOne submission, three fields.",
+        "height": 320,
+        "width": 480,
+        "color": 7
+      },
+      "id": "9956bc36-d4bb-56cf-8cc5-e59a75763e10",
+      "name": "Note collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Contact\nWhatsApp to the lead, email to the team.",
+        "height": 320,
+        "width": 520,
+        "color": 7
+      },
+      "id": "5a20e4d5-64df-5208-86a4-953a89e6670f",
+      "name": "Note contact",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "formId": "",
+        "simplifyAnswers": true
+      },
+      "id": "e8703093-0c92-5dfb-b468-e4ab27f02ba2",
+      "name": "New Typeform response",
+      "type": "n8n-nodes-base.typeformTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        0
+      ],
+      "webhookId": "57f715ab-78f9-5dbf-82da-62ea36b94ecf"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f25c3d83-cc3b-5b3d-82de-610e1beea7f5",
+              "name": "name",
+              "value": "={{ $json['What is your first name?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "74eee678-3628-531b-b270-521471d78402",
+              "name": "phone",
+              "value": "={{ $json['What is your WhatsApp number?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "97439aa5-f1ae-5a78-8a0d-723b57ffa9ea",
+              "name": "need",
+              "value": "={{ $json['How can we help?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9b37b31b-3ae8-53a7-bbbf-520294a7abf2",
+              "name": "teamContact",
+              "value": "sales@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e849724c-122f-5e73-8039-f8fcf79bfb48",
+      "name": "Lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $json.phone }}",
+        "text": "=Hi {{ $json.name }}, thanks for your request! I am on it and will get back to you here today. If it helps, tell me a bit more about what you need.",
+        "additionalFields": {},
+        "simId": ""
+      },
+      "id": "c3a0f876-e9a9-5d54-9d73-3d3064bcb91d",
+      "name": "WhatsApp the lead",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $('Lead fields').item.json.teamContact }}",
+        "text": "=New lead: {{ $('Lead fields').item.json.name }} ({{ $('Lead fields').item.json.phone }})\nNeed: {{ $('Lead fields').item.json.need }}\nA WhatsApp welcome message was sent automatically.",
+        "additionalFields": {
+          "subject": "=New lead: {{ $('Lead fields').item.json.name }}"
+        },
+        "simId": ""
+      },
+      "id": "6ab95a53-1e14-580c-9dc1-9cd3fabc1049",
+      "name": "Email the team",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        620,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "New Typeform response": {
+      "main": [
+        [
+          {
+            "node": "Lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead fields": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp the lead": {
+      "main": [
+        [
+          {
+            "node": "Email the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

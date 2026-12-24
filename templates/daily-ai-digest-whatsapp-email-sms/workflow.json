@@ -1,0 +1,303 @@
+{
+  "name": "Get a daily AI digest of your WhatsApp, email and SMS messages",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Morning digest of everything customers sent you\nEvery morning, an AI summary of the messages received in the last 24 hours on your WhatsApp number, mailbox and Android phone (SMS): who wrote, what they want, what is urgent. You get it on WhatsApp and by email.\n\nWorks on every Unlimited Messaging plan, the free one included: no webhook needed.\n\n### How it works\n1. **Every morning** runs at 8:00.\n2. **Recent messages** reads your latest 100 messages, all channels.\n3. **Last 24 hours, received** keeps the inbound ones and formats them.\n4. The **Summarize** chain writes the digest with OpenAI.\n5. The digest goes to you on WhatsApp and by email.\n\n### Setup\n1. Create a free [Unlimited Messaging](https://app.unlimitedmessaging.app?utm_source=n8n&utm_medium=template&utm_campaign=daily_digest) account and link your WhatsApp, and optionally your mailbox and Android phone.\n2. Install the community node `n8n-nodes-unlimited-messaging` (0.1.39+, [instructions](https://github.com/UnlimitedMessaging/n8n-nodes-unlimited-messaging)) and add your API key as an **Unlimited Messaging API** credential.\n3. Add your OpenAI credential.\n4. Put your own number and email in **Where to send**.\n\n### Customization\nChange the hour, the language of the digest, or ask for a to-do list per customer.",
+        "height": 600,
+        "width": 520,
+        "color": 1
+      },
+      "id": "f336deb5-9cc5-53af-b331-eeb05f7ae371",
+      "name": "Note overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Collect\nThe last 24 hours, received only.",
+        "height": 320,
+        "width": 760,
+        "color": 7
+      },
+      "id": "d148016b-06cc-5804-a257-2164a61dd9c9",
+      "name": "Note collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Summarize\nOne short digest.",
+        "height": 460,
+        "width": 300,
+        "color": 7
+      },
+      "id": "334985c3-a231-56ce-9540-2e691944c69a",
+      "name": "Note summarize",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Deliver\nWhatsApp and email.",
+        "height": 320,
+        "width": 500,
+        "color": 7
+      },
+      "id": "370a4f18-498d-5bee-836f-ae19b2dd5407",
+      "name": "Note deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a282396e-058b-571f-bc3b-3b03849aa983",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6283fd7d-dd04-52bb-9a68-097f35ad23d3",
+              "name": "myPhone",
+              "value": "+33639980000",
+              "type": "string"
+            },
+            {
+              "id": "58e2dc0f-fa6e-5a74-a83d-d6b09c1e036d",
+              "name": "myEmail",
+              "value": "me@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9de34a1a-2d10-5281-bc9d-af6df06a6c9f",
+      "name": "Where to send",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "list",
+        "returnAll": false,
+        "limit": 100,
+        "filters": {}
+      },
+      "id": "417e9f0e-6522-5809-9055-659951517e44",
+      "name": "Recent messages",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep inbound messages of the last 24 hours and turn them into one text block.\nconst since = Date.now() - 24 * 60 * 60 * 1000;\nconst lines = $input.all()\n  .map((item) => item.json)\n  .filter((m) => m.direction === 'IN' && !m.isGroup && new Date(m.sentAt || m.createdAt).getTime() >= since)\n  .map((m) => `[${m.channel}] ${m.senderName || m.interlocutor}: ${(m.subject ? m.subject + ' - ' : '') + (m.content || '(file)')}`.slice(0, 500));\nreturn [{ json: { count: lines.length, messages: lines.join('\\n') || 'No messages received.' } }];"
+      },
+      "id": "813f7af5-5679-5e67-a67c-680ef49b9f1c",
+      "name": "Last 24 hours, received",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here are the {{ $json.count }} messages my business received in the last 24 hours, one per line ([channel] sender: text):\n\n{{ $json.messages }}\n\nWrite a short morning digest in plain text, no markdown: first the urgent items, then one line per person with what they want and the next action. At most 15 lines. If there is nothing, say so in one line."
+      },
+      "id": "9e547345-adf3-5ab5-ad3a-bafb80eb2294",
+      "name": "Summarize",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "76c48a27-9a73-5dcd-8678-9db7868293d2",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $('Where to send').item.json.myPhone }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {},
+        "simId": ""
+      },
+      "id": "1788f1d9-bf8b-5b21-ad18-18042e119461",
+      "name": "Send on WhatsApp",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "recipient": "={{ $('Where to send').item.json.myEmail }}",
+        "text": "={{ $('Summarize').item.json.text }}",
+        "additionalFields": {
+          "subject": "=Your messages digest, {{ $now.toFormat('dd LLL yyyy') }}"
+        },
+        "simId": ""
+      },
+      "id": "b7906bbb-0876-5f38-9135-f92d64a90596",
+      "name": "Send by email",
+      "type": "n8n-nodes-unlimited-messaging.unlimitedMessaging",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Where to send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Where to send": {
+      "main": [
+        [
+          {
+            "node": "Recent messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent messages": {
+      "main": [
+        [
+          {
+            "node": "Last 24 hours, received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last 24 hours, received": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send on WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Send by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
