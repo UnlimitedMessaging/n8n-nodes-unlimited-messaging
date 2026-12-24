@@ -40,6 +40,8 @@ export class UnlimitedMessaging implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Unlimited Messaging',
 		name: 'unlimitedMessaging',
+		// Both files are the official logo (white tile), which reads on n8n's light
+		// and dark canvases; n8n's lint wants two distinct files.
 		icon: { light: 'file:unlimitedmessaging.svg', dark: 'file:unlimitedmessaging.dark.svg' },
 		group: ['transform'],
 		version: 1,

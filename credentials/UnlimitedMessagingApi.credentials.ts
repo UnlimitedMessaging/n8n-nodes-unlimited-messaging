@@ -10,6 +10,7 @@ export class UnlimitedMessagingApi implements ICredentialType {
 	name = 'unlimitedMessagingApi';
 	displayName = 'Unlimited Messaging API';
 	documentationUrl = 'https://docs.unlimitedmessaging.app';
+	// The official logo in both files: its white tile reads on light and dark.
 	icon: Icon = { light: 'file:unlimitedmessaging.svg', dark: 'file:unlimitedmessaging.dark.svg' };
 
 	properties: INodeProperties[] = [
