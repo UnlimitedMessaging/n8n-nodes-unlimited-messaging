@@ -1,0 +1,53 @@
+{
+  "$comment": "Everything this node uses from the public API (openapi.yaml). contract/check.mjs fails when the spec drops or retypes one of these, and when the code uses something not listed here. Keep it in step with nodes/ and credentials/.",
+  "package": "n8n-nodes-unlimited-messaging",
+  "operations": {
+    "POST /message": {
+      "body": {
+        "recipient": { "type": "string" },
+        "text": { "type": "string" },
+        "accountId": { "type": "string" },
+        "subject": { "type": "string" },
+        "html": { "type": "string" },
+        "fromName": { "type": "string" }
+      },
+      "response": { "status": "201", "type": "object" }
+    },
+    "GET /message/{id}": {
+      "path": {
+        "id": { "type": "string" }
+      },
+      "response": { "status": "200", "type": "object" }
+    },
+    "GET /message": {
+      "query": {
+        "page": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "SENDING", "SENT", "DELIVERED", "READ", "FAILED", "UNDELIVERABLE", "CANCELLED"]
+        },
+        "messagingAccountId": { "type": "string" },
+        "channel": { "type": "string", "enum": ["WHATSAPP", "SMS", "EMAIL"] },
+        "search": { "type": "string" }
+      },
+      "response": {
+        "status": "200",
+        "type": "object",
+        "fields": {
+          "data": { "type": "array" },
+          "totalPages": { "type": "integer" }
+        }
+      }
+    },
+    "GET /account": {
+      "response": {
+        "status": "200",
+        "type": "array",
+        "fields": {
+          "[].owner": { "type": "string", "enum": ["SYSTEM"] }
+        }
+      }
+    }
+  }
+}

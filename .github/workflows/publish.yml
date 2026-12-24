@@ -60,6 +60,11 @@ jobs:
       - if: steps.check.outputs.publish == 'true'
         run: npm run build
 
+      # Never publish a node that no longer matches the public API.
+      - name: Contract with openapi.yaml
+        if: steps.check.outputs.publish == 'true'
+        run: npm run check:contract
+
       - name: Publish to npm
         if: steps.check.outputs.publish == 'true'
         run: npm publish --access public --provenance

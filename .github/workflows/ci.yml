@@ -1,9 +1,19 @@
 name: CI
 
+# Lint, build, and check the node against the public API contract
+# (openapi.yaml in the public SDK repository, main branch).
+#
+# Also runs every day: the API changes in another repository, so a field the
+# node uses can disappear without any commit here. The daily run fails then,
+# before a user's workflow does.
+
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
 
 # Least privilege by default: a job that needs more asks for it.
 permissions:
@@ -21,3 +31,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Contract with openapi.yaml
+        run: npm run check:contract

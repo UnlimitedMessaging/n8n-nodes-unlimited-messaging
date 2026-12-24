@@ -44,7 +44,8 @@
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint nodes credentials",
     "lintFix": "eslint nodes credentials --fix",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "check:contract": "node contract/check.mjs"
   },
   "devDependencies": {
     "@n8n/eslint-plugin-community-nodes": "^1.5.0",
@@ -53,7 +54,8 @@
     "copyfiles": "^2.4.1",
     "eslint": "^9.29.0",
     "n8n-workflow": "*",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "yaml": "^2.9.1"
   },
   "peerDependencies": {
     "n8n-workflow": "*"

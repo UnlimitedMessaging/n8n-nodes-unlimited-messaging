@@ -141,7 +141,10 @@ Ask me which channels I need and for a test phone number or email address before
 npm install
 npm run lint     # n8n community node rules
 npm run build    # compiles to dist/
+npm run check:contract   # the node still matches the public API (after build)
 ```
+
+`check:contract` compares [contract/uses.json](contract/uses.json), the list of every endpoint and field the node uses, with the public [openapi.yaml](https://github.com/UnlimitedMessaging/unlimited-messaging-sdk/blob/main/openapi.yaml), and runs the built node against a fake API to make sure the list is complete. CI runs it on every push and every day. When you add a call or a field to the node, add it to `contract/uses.json` too.
 
 To try your changes in a local n8n, see [Run your node locally](https://docs.n8n.io/integrations/creating-nodes/test/run-node-locally/).
 
