@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-unlimited-messaging",
-  "version": "0.1.41",
+  "version": "0.1.42",
   "description": "n8n community node for Unlimited Messaging: send and read WhatsApp, email and SMS from your own accounts in n8n workflows",
   "keywords": [
     "n8n-community-node-package",
@@ -45,7 +45,8 @@
     "lint": "eslint nodes credentials",
     "lintFix": "eslint nodes credentials --fix",
     "prepublishOnly": "npm run build",
-    "check:contract": "node contract/check.mjs"
+    "check:contract": "node contract/check.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
     "@n8n/eslint-plugin-community-nodes": "^1.5.0",
