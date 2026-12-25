@@ -31,5 +31,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - run: npm test
       - name: Contract with openapi.yaml
         run: npm run check:contract
