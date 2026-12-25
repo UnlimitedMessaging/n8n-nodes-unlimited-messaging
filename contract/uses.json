@@ -9,7 +9,8 @@
         "accountId": { "type": "string" },
         "subject": { "type": "string" },
         "html": { "type": "string" },
-        "fromName": { "type": "string" }
+        "fromName": { "type": "string" },
+        "replyToMessageId": { "type": "string" }
       },
       "response": { "status": "201", "type": "object" }
     },

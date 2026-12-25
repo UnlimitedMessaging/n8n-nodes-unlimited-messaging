@@ -22,6 +22,17 @@ export class UnlimitedMessagingApi implements ICredentialType {
 			default: '',
 			hint: 'Generate your token at https://app.unlimitedmessaging.app/api',
 		},
+		{
+			// Only read by Webhook > Verify Signature. Never sent to the API.
+			displayName: 'Webhook Signing Secret',
+			name: 'webhookSecret',
+			type: 'string',
+			typeOptions: { password: true },
+			default: '',
+			placeholder: 'whsec_...',
+			description:
+				'Optional. The secret (whsec_...) shown once when you create a webhook in Unlimited Messaging. Used by the Webhook > Verify Signature operation to check that an incoming event really comes from Unlimited Messaging.',
+		},
 	];
 
 	// Injects "Authorization: Bearer <token>" on every request automatically

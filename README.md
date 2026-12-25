@@ -15,6 +15,8 @@ Official [n8n](https://n8n.io) community node for [Unlimited Messaging](https://
 - **WhatsApp** from your own number: send to a phone number or a group, read sent and received messages.
 - **Email** from your own mailbox: subject, HTML body and sender name.
 - **SMS** from your own Android phone, through the free open source [Android app](https://github.com/UnlimitedMessaging/unlimited-messaging-android).
+- **Reply in the conversation**: answer a received message in the same WhatsApp chat (quoted), the same email thread ("Re:") or by SMS to the same number, with **Reply To Message ID**.
+- **Verify webhooks**: check that an event received by a Webhook node really comes from Unlimited Messaging (signature and timestamp), without any Code node.
 - **Read your history**: list messages with filters (channel, status, account, text search) and automatic pagination, or get one message with its delivery status.
 - **Usable as an AI agent tool** in n8n.
 - **Free plan**: EUR 0, no credit card, unlimited WhatsApp messages. Every plan includes email and SMS. Medium is EUR 13/month, Max EUR 19/month (webhooks, media and attachments are on Max). See [pricing](https://unlimitedmessaging.app?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node).
@@ -35,6 +37,7 @@ n8n-nodes-unlimited-messaging
 2. Open the [API page](https://app.unlimitedmessaging.app/api?utm_source=n8n&utm_medium=readme&utm_campaign=n8n_node) and generate an API token.
 3. In n8n, create a credential of type **Unlimited Messaging API** and paste the token.
 4. Click **Test**: n8n calls the API with your token and confirms it is valid.
+5. Optional, to receive webhooks (Max plan): paste the secret (`whsec_...`) shown when you create a webhook in Unlimited Messaging into **Webhook Signing Secret**. Only **Webhook > Verify Signature** reads it; it is never sent anywhere.
 
 ## Operations
 
@@ -42,7 +45,7 @@ n8n-nodes-unlimited-messaging
 
 | Operation | What it does |
 | --------- | ------------ |
-| **Send**  | Send one message: by WhatsApp to a phone number or group, by email to an email address (with a Subject), or by SMS to a phone number when **Account ID** is one of your SMS accounts |
+| **Send**  | Send one message: by WhatsApp to a phone number or group, by email to an email address (with a Subject), or by SMS to a phone number when **Account ID** is one of your SMS accounts. With **Reply To Message ID** (Additional Fields) instead of a Recipient, it answers that message in its own conversation, from the same account |
 | **Get**   | Get one message by its ID, with its delivery status |
 | **List**  | List messages, filtered by channel, status, account or text search, with automatic pagination |
 
@@ -51,6 +54,14 @@ n8n-nodes-unlimited-messaging
 | Operation | What it does |
 | --------- | ------------ |
 | **List**  | List the accounts linked to your Unlimited Messaging account (WhatsApp numbers, mailboxes, Android phones for SMS), with their `id` to use as **Account ID** |
+
+### Webhook
+
+| Operation | What it does |
+| --------- | ------------ |
+| **Verify Signature** | Put it right after a **Webhook** node that receives Unlimited Messaging events. It checks the `webhook-signature` (HMAC-SHA256, [Standard Webhooks](https://www.standardwebhooks.com)) with the credential's **Webhook Signing Secret** and refuses a `webhook-timestamp` more than 5 minutes away (configurable). Each item comes out with `verified` (true or false) and `reason` (`valid`, `missing_headers`, `invalid_timestamp`, `timestamp_out_of_tolerance`, `invalid_signature`), or is discarded, or stops the node, as you choose in **On Invalid Signature** |
+
+The signature covers the body exactly as sent. Turn on **Raw Body** in the Webhook node's options and the operation uses those bytes (binary property `data`); without it, it re-serialises the parsed body, which gives the same bytes for the compact JSON Unlimited Messaging sends.
 
 Sending on several channels in one request (`to` + `channels`) is available through the [API and SDKs](https://docs.unlimitedmessaging.app), not yet in this node.
 
@@ -93,6 +104,21 @@ Text:       Your code is 482913
 Account ID: <the id of your SMS account>
 ```
 
+### Answer a received message in its conversation
+
+After a Webhook node receiving `message.received` (and **Webhook > Verify Signature**):
+
+```text
+Resource:   Message
+Operation:  Send
+Recipient:  leave empty
+Text:       Thanks, we got your message.
+Additional Fields:
+  Reply To Message ID:  {{ $json.body.data.message.id }}
+```
+
+On WhatsApp it quotes the message in the same chat; on email it answers in the same thread with "Re: " and the original subject; on SMS it texts the same number from the same phone.
+
 ### Find the messages that failed
 
 ```text
@@ -107,7 +133,7 @@ A step-by-step guide is available at [unlimitedmessaging.app/articles/n8n](https
 
 ### Ready-made workflows
 
-Six workflows to import, from an AI agent answering WhatsApp to WooCommerce order confirmations and a daily AI digest of your messages: see [`templates/`](templates).
+Seven workflows to import, from an AI front desk answering WhatsApp and email with a human handover, or an AI agent answering WhatsApp, to WooCommerce order confirmations and a daily AI digest of your messages: see [`templates/`](templates).
 
 ## AI prompt
 
@@ -145,6 +171,7 @@ Ask me which channels I need and for a test phone number or email address before
 npm install
 npm run lint     # n8n community node rules
 npm run build    # compiles to dist/
+npm test         # unit tests of the built node (signature check, replies)
 npm run check:contract   # the node still matches the public API (after build)
 ```
 

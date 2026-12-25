@@ -105,6 +105,8 @@ async function run(node, params) {
 		getInputData: () => [{ json: {} }],
 		getNodeParameter: (name, _i, fallback) => (name in params ? params[name] : fallback),
 		getNode: () => ({ name: 'Unlimited Messaging', type: 'unlimitedMessaging', typeVersion: 1 }),
+		// Webhook > Verify Signature reads the secret and makes no API call.
+		getCredentials: async () => ({ apiToken: 'token', webhookSecret: 'whsec_c2VjcmV0' }),
 		continueOnFail: () => false,
 		helpers: {
 			httpRequestWithAuthentication: async (_credential, options) => {
@@ -117,7 +119,13 @@ async function run(node, params) {
 			constructExecutionMetaData: (data) => data,
 		},
 	};
-	await node.execute.call(ctx);
+	try {
+		await node.execute.call(ctx);
+	} catch (error) {
+		// Webhook > Verify Signature set to "Stop With an Error" fails on the
+		// unsigned sample item by design; it calls no API either way.
+		if (params.resource !== 'webhook') throw error;
+	}
 	return calls;
 }
 
