@@ -4,6 +4,7 @@ Ready-to-import n8n workflows built on the Unlimited Messaging node. Each one se
 
 | Template | What it does | Plan |
 | -------- | ------------ | ---- |
+| [AI front desk for WhatsApp and email, with human handover](ai-front-desk-whatsapp-email) | One AI agent answers WhatsApp and email in the same conversation from your business facts, checks each webhook's signature, skips duplicates, steps back when you answer by hand, and hands the conversation to you (WhatsApp alert, email fallback) when the customer asks for a person or the AI cannot answer. | Max (webhooks) |
 | [Answer WhatsApp messages with an AI agent](whatsapp-ai-agent-own-number) | An AI Agent answers incoming WhatsApp messages from your business facts, with a memory per chat, from the same number. | Max (webhooks) |
 | [Log WhatsApp messages to Google Sheets, auto-reply after hours](whatsapp-inbox-google-sheets-after-hours) | One row per incoming WhatsApp message, and your away message outside opening hours. | Max (webhooks) |
 | [Welcome Typeform leads on WhatsApp](typeform-lead-whatsapp-welcome) | A personal WhatsApp to every new Typeform lead within seconds, and an email to your team. | Free |
